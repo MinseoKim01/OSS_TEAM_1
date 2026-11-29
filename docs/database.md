@@ -1,14 +1,14 @@
 # 개발용 PostgreSQL 설정
 
-팀원 각자의 컴퓨터에 PostgreSQL DB를 만들고, 저장소의 마이그레이션으로 동일한 테이블 구조를 구성합니다. `localhost`는 자신의 컴퓨터이므로 **실제 게시글 데이터는 팀원 간 공유되지 않습니다.** 같은 데이터를 함께 사용하려면 별도의 공용 PostgreSQL 서버와 접속 정보가 필요합니다. 현재 문서는 개인 개발 DB 기준입니다.
+이 문서는 팀원 각자의 컴퓨터에 개발용 PostgreSQL DB를 만들고, 저장소의 마이그레이션으로 동일한 테이블 구조를 구성하는 방법을 안내합니다. `localhost`는 자신의 컴퓨터이므로 **로컬 DB의 실제 게시글 데이터는 팀원 간 공유되지 않습니다.** 배포 서비스의 게시글은 배포 환경에서 지정한 DB에 저장됩니다.
 
-## DB 사용 및 배포 계획
+## 개발 DB와 배포 DB
 
-- **현재 기능 개발 단계:** 팀원 각자의 로컬 PostgreSQL을 사용합니다. 모델과 마이그레이션을 Git으로 공유해 테이블 구조를 동일하게 유지합니다.
-- **Render 배포 단계: Render PostgreSQL에 공용 DB를 생성하고, 배포하는 Flask 앱이 해당 DB에 연결되도록 구성할 예정입니다. 현재 공용 DB가 구성된 상태는 아닙니다.**
-- **전환 방법:** 배포 환경의 `DATABASE_URL`을 공용 DB 접속 정보로 설정하고, 담당자 한 명이 해당 DB에 `python -m flask --app app db upgrade`를 실행합니다. 기존 모델과 마이그레이션을 그대로 사용합니다.
-- **데이터 처리:** 각자의 로컬 테스트 데이터는 공용 DB로 자동 이전되지 않습니다. 필요한 데이터는 별도로 등록하거나 이전합니다.
-- **접속 정보 관리:** 실제 접속 정보는 Render 환경변수 또는 개인 `.env`로 관리하며, Git과 이 문서에는 기록하지 않습니다. 배포 이후에도 개인 기능 개발과 삭제 테스트에는 로컬 DB를 사용합니다.
+- **개발 DB:** 팀원 각자의 로컬 PostgreSQL을 사용합니다. 모델과 마이그레이션을 Git으로 공유해 테이블 구조를 동일하게 유지합니다. 기능 개발과 삭제 테스트는 로컬 DB에서 진행합니다.
+- **배포 DB:** Flask 앱은 Render에 배포되어 있으며, 배포 환경의 `DATABASE_URL`로 지정한 PostgreSQL DB를 사용합니다. 배포 서비스에 등록한 게시글은 이 DB에 저장됩니다.
+- **마이그레이션 적용:** 개발 DB와 배포 DB에 각각 저장소의 마이그레이션을 적용합니다. 배포 DB의 구조를 변경할 때는 담당자 한 명이 배포 DB를 가리키는 환경에서 `python -m flask --app app db upgrade`를 실행합니다.
+- **데이터 처리:** 각자의 로컬 테스트 데이터는 배포 DB로 자동 이전되지 않습니다. 필요한 데이터는 별도로 등록하거나 이전합니다.
+- **접속 정보 관리:** 배포 환경의 `SECRET_KEY`와 `DATABASE_URL`은 Render 환경변수로, 로컬 개발 설정은 개인 `.env`로 관리합니다. 실제 접속 정보와 비밀키는 Git과 이 문서에 기록하지 않습니다.
 
 ## 시작 전 준비
 
@@ -126,15 +126,31 @@ CREATE DATABASE moajup OWNER moajup_user;
 cp .env.example .env
 ```
 
-`.env`에서 다음 두 값을 각각 설정합니다. 두 값은 용도가 다르므로 서로 다른 값을 사용합니다.
+`.env`에서 다음 세 변수를 확인합니다. 앱이 직접 읽는 필수 변수는 `SECRET_KEY`와 `DATABASE_URL`이며, `DB_PASSWORD`는 로컬 접속 URL을 구성하기 위한 변수입니다.
 
 ```dotenv
 SECRET_KEY=CHANGE_SESSION_SECRET
 DB_PASSWORD=CHANGE_DB_PASSWORD
+DATABASE_URL=postgresql+psycopg://moajup_user:${DB_PASSWORD}@localhost:5432/moajup
 ```
 
-- `SECRET_KEY`: Flask 세션 서명용 비밀키입니다. DB 비밀번호와 다른 값을 사용합니다.
-- `DB_PASSWORD`: 앞에서 `\password moajup_user`로 정한 PostgreSQL 접속 비밀번호를 넣습니다.
+- `SECRET_KEY`: Flask 세션 서명용 비밀키입니다. 충분히 긴 임의의 값을 정하고 DB 비밀번호와 다른 값을 사용합니다.
+- `DB_PASSWORD`: 앞에서 `\password moajup_user`로 정한 DB 비밀번호를 URL 인코딩한 값을 넣습니다. 영문·숫자로만 구성된 비밀번호는 그대로 사용할 수 있습니다.
+- `DATABASE_URL`: SQLAlchemy가 사용할 PostgreSQL 접속 주소입니다. `.env.example`을 복사하면 위 기본값이 포함되며, `python-dotenv`가 `${DB_PASSWORD}`를 설정된 값으로 치환합니다. `DB_PASSWORD`는 `DATABASE_URL`보다 먼저 작성합니다.
+
+이미 터미널이나 실행 환경에 설정한 변수는 `.env`보다 우선합니다. `.env`를 바꿔도 접속 대상이 달라지지 않는다면 실행 환경의 `DATABASE_URL`과 `DB_PASSWORD`도 확인합니다.
+
+접속 주소는 `postgresql+psycopg://계정:URL인코딩한비밀번호@호스트:포트/DB이름` 형식입니다. 프로젝트는 Psycopg 3를 사용하므로 `postgresql+psycopg://`를 사용합니다. 로컬 설정을 바꿨다면 URL의 계정(`moajup_user`), 호스트(`localhost`), 포트(`5432`), DB 이름(`moajup`)을 실제 값에 맞춥니다.
+
+비밀번호에 `@`, `/`, `%` 같은 특수문자가 있으면 URL 인코딩이 필요합니다. 예를 들어 실제 DB 비밀번호가 `example@2026`이면 `.env`의 `DB_PASSWORD`에는 `example%402026`을 넣습니다. DB 계정 자체의 비밀번호는 원래 값으로 유지합니다. 다음 명령으로 인코딩한 값을 얻어 `DB_PASSWORD`에 넣을 수 있습니다.
+
+```bash
+python -c "from getpass import getpass; from urllib.parse import quote; print(quote(getpass('DB 비밀번호: '), safe=''))"
+```
+
+이 명령은 터미널에서 실행합니다. 입력 문자는 화면에 표시되지 않습니다. `DATABASE_URL`에 비밀번호를 직접 적는 경우에도 비밀번호 부분을 한 번만 URL 인코딩합니다. 자세한 내용은 [SQLAlchemy의 접속 URL 인코딩 안내](https://docs.sqlalchemy.org/en/21/core/engines.html#escaping-special-characters-such-as-signs-in-passwords)를 참고하세요.
+
+Render에서는 배포 DB의 접속 주소를 `DATABASE_URL`에 직접 설정합니다. 이 경우 `DB_PASSWORD`는 필요하지 않습니다. 로컬 `.env`는 개발 DB를 가리키도록 유지합니다.
 
 ## 4. 공유된 마이그레이션 적용
 
@@ -157,7 +173,7 @@ python -m flask --app app db heads
 | `alembic_version` | 마이그레이션 적용 버전 관리 |
 
 두 게시글 테이블은 정수 기본키 `id`를 사용하며, 정의된 항목은 모두 NULL을 허용하지 않습니다. 빈 문자열 검증과 숫자 4자리 비밀번호 검증·해싱은 각 기능에서 처리합니다. 
-모델의 `password_hash`에는 해시 결과만 저장합니다.
+실제 등록·삭제 기능은 `bcrypt`를 사용하며, 모델의 `password_hash`에는 해시 결과만 저장합니다.
 
 ## 5. DB 연결 및 저장·조회 검증
 
@@ -179,24 +195,24 @@ print(inspect(db.engine).get_table_names())
 
 예상 결과는 `('moajup', 'moajup_user')`와 위의 세 테이블입니다.
 
-같은 셸에서 두 모델의 데이터를 저장하고, 세션을 비운 뒤 다시 조회합니다.
+같은 셸에서 두 모델의 데이터를 저장하고, 세션을 비운 뒤 다시 조회합니다. 비밀번호 해싱과 검증은 실제 등록·삭제 기능과 동일하게 `bcrypt`를 사용합니다.
 
 ```python
 from datetime import date, time
-from werkzeug.security import generate_password_hash, check_password_hash
+import bcrypt
 from models import ReportItem, FoundItem
 
 report = ReportItem(
     notice_date=date.today(), notice_time=time(14, 30),
     item_name="[테스트] 지갑", description="검정 카드 지갑",
     chat_room_name="테스트 단톡방",
-    password_hash=generate_password_hash("0012"),
+    password_hash=bcrypt.hashpw(b"0012", bcrypt.gensalt()).decode("utf-8"),
 )
 found = FoundItem(
     found_date=date.today(), found_time=time(15, 0),
     found_location="도서관", item_name="[테스트] 우산",
     description="파란 접이식 우산", storage_location="안내실",
-    password_hash=generate_password_hash("0034"),
+    password_hash=bcrypt.hashpw(b"0034", bcrypt.gensalt()).decode("utf-8"),
 )
 db.session.add_all([report, found])
 db.session.commit()
@@ -208,8 +224,8 @@ saved_found = db.session.get(FoundItem, found_id)
 assert saved_report is not None and saved_found is not None
 assert saved_report.item_name == "[테스트] 지갑"
 assert saved_found.storage_location == "안내실"
-assert check_password_hash(saved_report.password_hash, "0012")
-assert check_password_hash(saved_found.password_hash, "0034")
+assert bcrypt.checkpw(b"0012", saved_report.password_hash.encode("utf-8"))
+assert bcrypt.checkpw(b"0034", saved_found.password_hash.encode("utf-8"))
 print("저장·조회 및 해시 검증 성공")
 ```
 
@@ -259,10 +275,11 @@ python -m flask --app app db migrate -m "Describe model changes"
 
 | 오류 | 확인할 내용 |
 | --- | --- |
+| `KeyError: 'SECRET_KEY'` | 프로젝트 최상위 `.env` 또는 실행 환경에 `SECRET_KEY`가 설정되어 있는지 확인 |
 | `KeyError: 'DATABASE_URL'` | 프로젝트 최상위 `.env`에 변수가 있는지 확인 |
 | `No module named 'psycopg'` 등 | 가상환경 활성화 및 `python -m pip install -r requirements.txt` 실행 |
 | `connection refused` | PostgreSQL 서버 실행 여부, 호스트 및 포트 확인 |
-| `password authentication failed` | 계정·비밀번호와 URL 인코딩 확인 |
+| `password authentication failed` | 계정·비밀번호와 [환경변수 설정](#3-환경변수-설정)의 URL 인코딩 방법 확인 |
 | `database "moajup" does not exist` | 접속 대상 서버에 개발 DB를 생성했는지 확인 |
 | `relation ... does not exist` | 대상 DB 확인 후 `db upgrade` 실행 |
 | `role ... already exists` / `database ... already exists` | 기존 계정·DB를 확인하고 생성 단계 생략; 삭제 후 재생성하지 않기 |
