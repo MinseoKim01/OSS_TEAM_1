@@ -1,18 +1,20 @@
 /*
- * [팀 공통 스타일 작성 원칙]
- * - 현재 구현에 꼭 필요한 스타일만 추가.
- * - 기존 스타일 재사용을 우선.
- * - 실제 화면에서 사용하지 않는 클래스나 중복 규칙 추가 금지.
- * - 요청하지 않은 장식, 애니메이션, 디자인 변경 금지.
- * - AI로 생성한 스타일도 동일한 기준으로 꼭 검토 후 코드 작성.
- * - 새 스타일 규칙 추가 시 사용 위치와 필요한 이유를 주석으로 명시.
- * - 공통 스타일 변경 시 연결된 다른 화면의 영향 확인.
- */
+ * [팀 공통 스타일 작성 원칙]
+ * - 현재 구현에 꼭 필요한 스타일만 추가.
+ * - 기존 스타일 재사용을 우선.
+ * - 실제 화면에서 사용하지 않는 클래스나 중복 규칙 추가 금지.
+ * - 요청하지 않은 장식, 애니메이션, 디자인 변경 금지.
+ * - AI로 생성한 스타일도 동일한 기준으로 꼭 검토 후 코드 작성.
+ * - 새 스타일 규칙 추가 시 사용 위치와 필요한 이유를 주석으로 명시.
+ * - 공통 스타일 변경 시 연결된 다른 화면의 영향 확인.
+ */
 
 
-/* =========================================
-   기본 스타일
-   ========================================= */
+/* =====================================================================
+   공통 — 모든 페이지에서 사용하는 기본 스타일
+   ===================================================================== */
+
+/* ----- 리셋 / 기본 서체·배경 ----- */
 
 * {
     box-sizing: border-box;
@@ -32,9 +34,7 @@ body {
     padding: 0 24px;
 }
 
-/* =========================================
-   헤더
-   ========================================= */
+/* ----- 헤더 (index · register · search 공통) ----- */
 
 .header {
     background: #ffffff;
@@ -65,45 +65,8 @@ body {
     display: block;
 }
 
-/* =========================================
-   푸터
-   ========================================= */
+/* ----- 푸터 (index 하단) ----- */
 
-/* search 페이지 스타일 지정 */
-.search-controls {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    gap: 16px;
-}
-
-.search-controls .search-field {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-}
-
-.search-controls label {
-    font-size: 18px;
-}
-
-.search-controls input,
-.search-controls button {
-    height: 44px;
-    padding: 0 12px;
-    font-size: 16px;
-}
-
-.search-controls input {
-    width: 320px;
-    max-width: 100%;
-}
-
-.search-controls input[type="date"] {
-    width: 232px;
-}
-
-/* 푸터 */
 .footer {
     margin-top: 100px;
     padding: 32px 0;
@@ -117,55 +80,64 @@ body {
     gap: 20px;
 }
 
-/* 삭제 dialog (templates/delete.html) - 안내 문구, 비밀번호 입력, 취소/삭제 확인 버튼 배치 */
-.delete-dialog {
-    margin: auto;
-    width: 460px;
-    padding: 24px;
-    border: none;
-    border-radius: 12px;
-}
+/* ----- 배지 (제보형·습득형 — index · search 공통) ----- */
 
-.delete-dialog h3,
-.delete-dialog p {
+.badge {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 6px;
     margin-bottom: 12px;
 }
 
-.delete-dialog-hint {
-    font-size: 13px;
-    color: #64748b;
+.badge-report {
+    background-color: #eff6ff;
+    color: #2563eb;
 }
 
-.delete-dialog label,
-.delete-dialog input {
-    display: block;
-    width: 100%;
+.badge-found {
+    background-color: #f0fdf4;
+    color: #16a34a;
 }
 
-.delete-dialog label {
-    margin: 20px 0 8px;
-}
+/* ----- Toast 알림 (index · delete 결과 표시) ----- */
 
-.delete-dialog input {
-    padding: 12px;
-    border: 1px solid #cbd5e1;
+.toast {
+    position: fixed;
+    left: 50%;
+    bottom: 30px;
+    transform: translateX(-50%);
+
+    padding: 12px 20px;
     border-radius: 8px;
+
+    background-color: #333;
+    color: #fff;
+
+    font-size: 14px;
+
+    opacity: 0;
+    visibility: hidden;
+
+    transition:
+        opacity 0.2s ease,
+        visibility 0.2s ease;
+
+    z-index: 9999;
 }
 
-.delete-dialog-buttons {
-    display: flex;
-    justify-content: flex-end;
-    gap: 8px;
-    margin-top: 16px;
+.toast.show {
+    opacity: 1;
+    visibility: visible;
 }
 
-.delete-dialog-buttons button {
-    padding: 10px 16px;
-}
 
-/* =========================================
-   상단 통계 요약 카드 3종
-   ========================================= */
+/* =====================================================================
+   메인 페이지 (index.html) — 히어로·통계·목록·모달·빈 목록·로딩
+   ===================================================================== */
+
+/* ----- 상단 통계 요약 카드 3종 ----- */
 
 .stats-container {
     display: grid;
@@ -234,9 +206,7 @@ body {
     }
 }
 
-/* =========================================
-   분실물 목록 및 카드 UI
-   ========================================= */
+/* ----- 분실물 목록 헤더·정렬 옵션 (list.html 부분 템플릿) ----- */
 
 .lost-items-section {
     margin-top: 48px;
@@ -265,10 +235,6 @@ body {
     color: #2563eb;
 }
 
-/* =========================================
-   정렬 옵션
-   ========================================= */
-
 .sort-options {
     display: flex;
     align-items: center;
@@ -288,9 +254,7 @@ body {
     color: #0f172a;
 }
 
-/* =========================================
-   카드 그리드 및 카드
-   ========================================= */
+/* ----- 카드 그리드 및 카드 (list.html · search.html 공통) ----- */
 
 .cards-grid {
     display: grid;
@@ -326,33 +290,6 @@ body {
     color: #2563eb;
 }
 
-/* =========================================
-   배지
-   ========================================= */
-
-.badge {
-    display: inline-block;
-    font-size: 12px;
-    font-weight: 600;
-    padding: 4px 10px;
-    border-radius: 6px;
-    margin-bottom: 12px;
-}
-
-.badge-report {
-    background-color: #eff6ff;
-    color: #2563eb;
-}
-
-.badge-found {
-    background-color: #f0fdf4;
-    color: #16a34a;
-}
-
-/* =========================================
-   카드 본문
-   ========================================= */
-
 .card-title {
     font-size: 18px;
     margin-bottom: 8px;
@@ -369,10 +306,7 @@ body {
     margin: 20px 0;
 }
 
-/* =========================================
-   분실물 상세 정보 모달 UI (list.html)
-   - 분실물 목록 카드 선택 시 표시되는 상세 정보 팝업
-   ========================================= */
+/* ----- 분실물 상세 정보 모달 (list.html 부분 템플릿) ----- */
 
 /* 모달 배경 오버레이 */
 .modal-overlay {
@@ -538,10 +472,7 @@ body {
     }
 }
 
-/* =========================================
-   빈 목록(Empty State) UI
-   - list.html에서 등록된 분실물이 없을 때 표시
-   ========================================= */
+/* ----- 빈 목록 안내 UI (list.html 부분 템플릿) ----- */
 
 .empty-state {
     padding: 60px 20px;
@@ -622,11 +553,7 @@ body {
     display: none;
 }
 
-
-/* =========================================
-   데이터 조회 로딩(Skeleton) UI
-   - 서버에서 분실물 목록을 불러오는 동안 카드 형태의 자리 표시
-   ========================================= */
+/* ----- 데이터 조회 로딩(Skeleton) UI (list.html 부분 템플릿) ----- */
 
 .loading-state {
     display: grid;
@@ -690,35 +617,71 @@ body {
     }
 }
 
-/* 오류 안내 Toast */
-.toast {
-    position: fixed;
-    left: 50%;
-    bottom: 30px;
-    transform: translateX(-50%);
 
-    padding: 12px 20px;
+/* =====================================================================
+   삭제 (delete.html 부분 템플릿) — 삭제 dialog · 확인 dialog
+   ===================================================================== */
+
+.delete-dialog {
+    margin: auto;
+    width: 460px;
+    padding: 24px;
+    border: none;
+    border-radius: 12px;
+}
+
+.delete-dialog h3,
+.delete-dialog p {
+    margin-bottom: 12px;
+}
+
+.delete-dialog-hint {
+    font-size: 13px;
+    color: #64748b;
+}
+
+.delete-dialog label,
+.delete-dialog input {
+    display: block;
+    width: 100%;
+}
+
+.delete-dialog label {
+    margin: 20px 0 8px;
+}
+
+.delete-dialog input {
+    padding: 12px;
+    border: 1px solid #cbd5e1;
     border-radius: 8px;
-
-    background-color: #333;
-    color: #fff;
-
-    font-size: 14px;
-
-    opacity: 0;
-    visibility: hidden;
-
-    transition:
-        opacity 0.2s ease,
-        visibility 0.2s ease;
-
-    z-index: 9999;
 }
 
-.toast.show {
-    opacity: 1;
-    visibility: visible;
+.delete-dialog-buttons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 16px;
 }
+
+.delete-dialog-buttons button {
+    padding: 10px 16px;
+}
+
+.delete-cancel-button {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+}
+
+.delete-confirm-button {
+    background: #a63d4a;
+    border: none;
+    color: #ffffff;
+}
+
+
+/* =====================================================================
+   등록 페이지 (register.html) — 폼 레이아웃·유형 선택·입력칸·버튼
+   ===================================================================== */
 
 /* 등록 페이지: 제목·설명·입력 영역의 배치와 여백을 위한 스타일 */
 .register-page {
@@ -794,17 +757,6 @@ body {
     cursor: pointer;
 }
 
-.delete-cancel-button {
-    background: #ffffff;
-    border: 1px solid #e2e8f0;
-}
-
-.delete-confirm-button {
-    background: #a63d4a;
-    border: none;
-    color: #ffffff;
-}
-
 .register-form .type-option:has(input:checked) {
     border-color: #285aeb;
     background-color: #f5f7ff;
@@ -870,4 +822,81 @@ body {
 /* 등록 폼: 입력 검증 결과를 입력 영역과 구분하기 위한 여백 */
 .register-message {
     margin-bottom: 24px;
+}
+
+
+/* =====================================================================
+   검색 페이지 (search.html) — 검색 폼·필터 입력칸
+   ===================================================================== */
+
+.search-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 16px;
+}
+
+.search-controls .search-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.search-controls label {
+    font-size: 18px;
+}
+
+.search-controls input,
+.search-controls button {
+    height: 44px;
+    padding: 0 12px;
+    font-size: 16px;
+}
+
+.search-controls input {
+    width: 320px;
+    max-width: 100%;
+}
+
+.search-controls input[type="date"] {
+    width: 232px;
+}
+
+
+
+/* =====================================================================
+   검색 페이지 (search.html) — 검색 폼·필터 입력칸
+   ===================================================================== */
+
+.search-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 16px;
+}
+
+.search-controls .search-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.search-controls label {
+    font-size: 18px;
+}
+
+.search-controls input,
+.search-controls button {
+    height: 44px;
+    padding: 0 12px;
+    font-size: 16px;
+}
+
+.search-controls input {
+    width: 320px;
+    max-width: 100%;
+}
+
+.search-controls input[type="date"] {
+    width: 232px;
 }
