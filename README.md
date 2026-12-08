@@ -7,28 +7,28 @@
 ## 스크린샷
 
 <p align="center">
-  <img src="screenshot/스크린샷 2026-11-29 오후 7.25.03.png" alt="모아줍 메인 화면과 분실물 목록" width="100%">
+  <img src="screenshot/main-page.png" alt="모아줍 메인 화면과 분실물 목록" width="100%">
 </p>
 
 <table>
   <tr>
     <td width="50%" align="center">
       <strong>제보형 등록</strong><br>
-      <img src="screenshot/스크린샷 2026-11-29 오후 7.25.25.png" alt="단톡방 공지를 공유하는 제보형 등록 화면" width="100%">
+      <img src="screenshot/report-registration.png" alt="단톡방 공지를 공유하는 제보형 등록 화면" width="100%">
     </td>
     <td width="50%" align="center">
       <strong>습득형 등록</strong><br>
-      <img src="screenshot/스크린샷 2026-11-29 오후 7.25.35.png" alt="직접 주운 물건을 공유하는 습득형 등록 화면" width="100%">
+      <img src="screenshot/found-item-registration.png" alt="직접 주운 물건을 공유하는 습득형 등록 화면" width="100%">
     </td>
   </tr>
   <tr>
     <td width="50%" align="center">
       <strong>분실물 검색</strong><br>
-      <img src="screenshot/스크린샷 2026-11-29 오후 7.26.03.png" alt="키워드와 날짜로 분실물을 검색한 결과 화면" width="100%">
+      <img src="screenshot/search-results.png" alt="키워드와 날짜로 분실물을 검색한 결과 화면" width="100%">
     </td>
     <td width="50%" align="center">
       <strong>게시글 삭제</strong><br>
-      <img src="screenshot/스크린샷 2026-11-29 오후 7.28.17.png" alt="숫자 4자리 비밀번호를 입력하는 게시글 삭제 화면" width="100%">
+      <img src="screenshot/delete-confirmation.png" alt="숫자 4자리 비밀번호를 입력하는 게시글 삭제 화면" width="100%">
     </td>
   </tr>
 </table>
